@@ -85,6 +85,7 @@ class ProductFeed extends \Fcommerce\System\Engine\Controller {
 		$product_ids = $model->getProductIds((array)$this->config->get('feed_product_feed_' . $feed . '_products'), (array)$this->config->get('feed_product_feed_' . $feed . '_categories'), (bool)$this->config->get('feed_product_feed_out_of_stock'));
 
 		$masters = array_flip($model->getMasters());
+		$brands = $model->getBrands();
 
 		$xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">' . "\n<channel>\n";
 		$xml .= '<title>' . $this->escape($this->text((string)$this->config->get('config_name'))) . "</title>\n";
@@ -102,7 +103,7 @@ class ProductFeed extends \Fcommerce\System\Engine\Controller {
 					continue;
 				}
 
-				$fields = $this->fields($feed, $currency, $product_info, $codes[$product_id] ?? [], $images[$product_id] ?? [], isset($masters[$product_id]));
+				$fields = $this->fields($feed, $currency, $product_info, $codes[$product_id] ?? [], $images[$product_id] ?? [], $brands[(int)$product_info['manufacturer_id']] ?? '', isset($masters[$product_id]));
 
 				if (!$fields) {
 					continue;
@@ -131,11 +132,12 @@ class ProductFeed extends \Fcommerce\System\Engine\Controller {
 	 * @param array<string, mixed>  $product_info
 	 * @param array<string, string> $codes
 	 * @param array<int, string>    $images
+	 * @param string                $brand
 	 * @param bool                  $master
 	 *
 	 * @return array<string, mixed> empty for a product that these services refuse
 	 */
-	private function fields(string $feed, string $currency, array $product_info, array $codes, array $images, bool $master): array {
+	private function fields(string $feed, string $currency, array $product_info, array $codes, array $images, string $brand, bool $master): array {
 		$product_id = (int)$product_info['product_id'];
 
 		$price = $this->price((float)$product_info['price'], $product_info, $currency);
@@ -161,7 +163,7 @@ class ProductFeed extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
-		$brand = $this->text((string)$product_info['manufacturer']);
+		$brand = $this->text($brand);
 		$mpn = $codes['mpn'] ?? '';
 
 		$days = (int)$this->config->get('feed_product_feed_backorder');

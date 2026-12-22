@@ -66,6 +66,13 @@ class ProductFeed extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * @return array<int, string>
+	 */
+	public function getBrands(): array {
+		return array_column($this->db->query("SELECT `manufacturer_id`, `name` FROM `" . DB_PREFIX . "manufacturer`")->rows, 'name', 'manufacturer_id');
+	}
+
+	/**
 	 * Products that have variants
 	 *
 	 * @return array<int, int>

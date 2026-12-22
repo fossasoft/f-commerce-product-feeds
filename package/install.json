@@ -1,7 +1,7 @@
 {
   "name": "Product Feeds",
   "code": "product_feed",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Fossasoft",
   "link": "https://github.com/fossasoft/f-commerce-product-feeds",
   "description": "Product feeds for Google Merchant Center and for the catalog of Meta (Facebook and Instagram).",

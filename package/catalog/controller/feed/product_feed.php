@@ -167,7 +167,7 @@ class ProductFeed extends \Fcommerce\System\Engine\Controller {
 		$mpn = $codes['mpn'] ?? '';
 
 		$days = (int)$this->config->get('feed_product_feed_backorder');
-		$backorder = (int)$product_info['quantity'] <= 0 && $days > 0 && $this->config->get('config_stock_checkout');
+		$backorder = (int)$product_info['quantity'] <= 0 && $days > 0 && (method_exists($this->cart, 'isStockCheckout') ? $this->cart->isStockCheckout((int)$product_info['stock_status_id']) : (bool)$this->config->get('config_stock_checkout'));
 		$stock = (int)$product_info['quantity'] > 0;
 
 		$category = $this->text((string)$this->config->get('feed_product_feed_google_category'));

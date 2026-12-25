@@ -38,6 +38,7 @@ php fc extension install feed product_feed
 | **Live prices and stock** | One address for each language, made from the shop as it is now |
 | **Sales** | Sale prices and campaigns, with their last day |
 | **Details** | Barcodes, brands, categories, more pictures and variants |
+| **Price per unit** | What is in the package, so that Google shows the price per kilo, litre or metre. Needs f-commerce 3.1 |
 | **Leave out** | Products or whole categories, separately for Google and Meta |
 | **Languages** | English and Greek |
 

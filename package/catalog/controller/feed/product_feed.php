@@ -7,6 +7,10 @@ namespace Fcommerce\Catalog\Controller\Extension\ProductFeed\Feed;
  */
 class ProductFeed extends \Fcommerce\System\Engine\Controller {
 	private const MINUTES = 30;
+	/**
+	 * What Google calls the units of f-commerce, and the unit of the price. It has none for washes.
+	 */
+	private const UNITS = ['g' => ['g', 'kg'], 'kg' => ['kg', 'kg'], 'ml' => ['ml', 'l'], 'cl' => ['cl', 'l'], 'l' => ['l', 'l'], 'cm' => ['cm', 'm'], 'm' => ['m', 'm'], 'm2' => ['sqm', 'sqm'], 'm3' => ['cbm', 'cbm'], 'piece' => ['ct', 'ct']];
 
 	/**
 	 * Index
@@ -196,6 +200,10 @@ class ProductFeed extends \Fcommerce\System\Engine\Controller {
 
 		$category = $this->text((string)$this->config->get('feed_product_feed_google_category'));
 
+		// How much is in the package, since f-commerce 3.1. Google works out the price per kilo or litre.
+		$contents = (float)($product_info['contents'] ?? 0);
+		$unit = $feed == 'google' && $contents > 0 ? self::UNITS[$product_info['contents_unit'] ?? ''] ?? [] : [];
+
 		$money = fn (float $value): string => number_format($value, max(2, (int)$this->currency->getDecimalPlace($currency)), '.', '') . ' ' . $currency;
 
 		$fields = [
@@ -210,6 +218,8 @@ class ProductFeed extends \Fcommerce\System\Engine\Controller {
 			'price'                   => $money($price),
 			'sale_price'              => '',
 			'sale_price_effective_date' => '',
+			'unit_pricing_measure'    => $unit ? $contents . ' ' . $unit[0] : '',
+			'unit_pricing_base_measure' => $unit ? '1 ' . $unit[1] : '',
 			'condition'               => 'new',
 			'brand'                   => $this->cut($brand, 70),
 			'gtin'                    => $gtin,
